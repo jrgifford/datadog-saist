@@ -127,10 +127,10 @@ Each filter follows the existing pattern: get stripped lowercased code, check si
 - Match if: (DB hint AND SQL word) OR (SQL string with `#{` interpolation).
 
 ### Command Injection (`shouldAnalyzeRubyCmdiCtx`)
-- Sinks: `%x{`, `system(`, `exec(`, `popen(`, `popen3`, `popen2`, `process.spawn`, `kernel.spawn`, `io.popen`, `open3.`, `pty.spawn`.
+- Sinks: `` ` `` (backtick), `%x{`, `system(`, `exec(`, `popen(`, `popen3`, `popen2`, `process.spawn`, `kernel.spawn`, `io.popen`, `open3.`, `pty.spawn`.
 - Shell hints: `/bin/sh`, `/bin/bash`, `cmd.exe`.
 - Match if: any sink present.
-- Note: bare backticks deliberately excluded — too noisy (heredocs, regexes, string content). `%x{` is distinctive enough to match safely.
+- Note: backticks are Ruby's idiomatic shell-execution form (`` result = `ls` ``) and are a reliable sink after comment stripping. They are not heredoc delimiters (`<<`) or regex delimiters (`/.../` or `%r{}`) in Ruby. The remaining false-positive case is backticks inside double-quoted string literals (`"some `text`"`) — syntactically legal but extremely rare.
 
 ### XSS (`shouldAnalyzeRubyXssCtx`)
 - HTML hints: `<html`, `<script`, `<form`, `<iframe`, `<div`, `<a `, `<p>`, `<span`, `<img` (same as Java/Python).
@@ -187,10 +187,17 @@ Each filter follows the existing pattern: get stripped lowercased code, check si
 - Match if: session storage AND source.
 
 ### Weak Randomness (`shouldAnalyzeRubyWeakrandomnessCtx`)
-- Weak random sources: `rand(`, ` rand `, `random.new`, `random.rand`, `kernel.rand`.
-- Strong patterns to exclude: presence of `securerandom.` (covers `SecureRandom.hex`, `SecureRandom.uuid`, `SecureRandom.random_bytes`, etc.).
+
+Unlike the other Ruby filters, weak-randomness detection uses compiled regexes instead of substring matching. The reason: Ruby has both `Random.rand` (weak) and `SecureRandom.rand` (strong). Once lowercased, both contain `random.rand` — substring matching cannot tell them apart, and a global "any `securerandom.` excludes the file" rule produces false negatives in mixed files (file uses `SecureRandom.uuid` for tokens but `Random.rand` for password reset codes — should still be flagged).
+
+Word-boundary regexes give per-call precision: `\b` is a zero-width assertion at word/non-word boundary, so `\brandom\.` matches `Random.rand` (boundary between space and `r`) but not `SecureRandom.rand` (no boundary between `e` and `r`).
+
+- Weak random regexes (compiled package-level vars):
+  - `reRubyWeakRandomCall` = `\brandom\.\w+` — matches `Random.rand`, `Random.new`, `Random.bytes`, etc., but not `SecureRandom.X`.
+  - `reRubyWeakRandTopLevel` = `\brand\(` — matches top-level `rand(...)`.
+  - `reRubyWeakKernelRand` = `\bkernel\.rand\b` — matches `Kernel.rand`.
 - Security context: `token`, `password`, `session`, `secret`, `key`, `otp`, `verification`, `csrf`, `nonce`, `apikey`, `api_key`, `cookie`, `rememberme`, `remember_me`, `auth`, `login`, `credential`.
-- Match if: weak random AND security context AND no `securerandom.` reference (avoids false-positives on `SecureRandom.rand` substring).
+- Match if: any weak-random regex matches AND security context (substring) is present.
 
 ## Testing & verification
 
@@ -223,12 +230,10 @@ Per `AGENTS.md`: `_test.go` suffix, no table tests, use `github.com/stretchr/tes
 
 **`marshal.load` flagged as critical sink without input source.** Matches Java's `objectinputstream` precedent. `Marshal.load` on untrusted Ruby data is universally dangerous; the false-positive cost on internal-only deserialization is low compared to the value of catching every external-data instance.
 
-**`SecureRandom.rand` substring collision.** Ruby has both `Random.rand` (weak) and `SecureRandom.rand` (strong). Substring matching could false-positive on the strong variant. Filter excludes when `securerandom.` is present anywhere in the file. This means a file using both `SecureRandom.uuid` and `Random.rand` for security purposes will be mis-classified as safe — accepted edge case; rare in practice.
+**Weak-randomness uses regex, not substring matching.** Ruby's `Random.rand` (weak) and `SecureRandom.rand` (strong) collide under substring matching once lowercased. The weak-random filter uses compiled `\b`-anchored regexes so a file using both `SecureRandom.uuid` and `Random.rand` is correctly flagged. This is a deliberate departure from the substring pattern used by every other filter in the package.
 
 **tree-sitter-ruby version pin.** Currently transitive at `v0.21.1-0.20240818211811-7dbc1e2d0e2d`. Direct-dep promotion uses the resolved version; no explicit upgrade.
 
 **Heredoc-aware comment stripping out of scope.** `stripRubyComments` removes `=begin`/`=end` blocks and `#` line comments without tracking heredoc string boundaries. False negatives in stripping leave more candidate text, which is conservative for keyword filtering.
-
-**Bare backticks excluded from cmdi sink list.** `%x{` is distinctive enough; bare `` ` `` appears in heredocs, regex content, and string literals too often to match safely.
 
 **Templates (ERB/Haml/Slim) deferred.** Known XSS coverage gap. tree-sitter-ruby cannot parse them; needs separate design.
