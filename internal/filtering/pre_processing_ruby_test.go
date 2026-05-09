@@ -109,6 +109,19 @@ end`
 	assert.False(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
 }
 
+func TestShouldAnalyzeRubyDeserialization_Positive_MixedSafeAndUnsafe(t *testing.T) {
+	// File contains both YAML.safe_load (safe) and YAML.load(params[:x]) (unsafe).
+	// Filter must still flag because the unsafe call exists.
+	code := `def parse_trusted(s)
+  YAML.safe_load(s)
+end
+
+def parse_user(req)
+  YAML.load(req.params[:payload])
+end`
+	assert.True(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
+}
+
 func TestShouldAnalyzeRubyBrokencrypto_Positive_DesCipher(t *testing.T) {
 	code := `c = OpenSSL::Cipher.new('des-cbc')`
 	assert.True(t, shouldAnalyzeRubyBrokencryptoCtx(rubyCtx(code, "datadog/ruby-brokencrypto")))

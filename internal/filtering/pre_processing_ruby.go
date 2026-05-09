@@ -144,7 +144,11 @@ func shouldAnalyzeRubyXssCtx(ctx *model.DetectionContext) bool {
 	return hasHTML || (hasSink && hasSource)
 }
 
-// Ruby Deserialization: critical sinks alone (Marshal.load), OR (dangerous sink AND input AND not safe variant).
+// Ruby Deserialization: critical sinks alone (Marshal.load), OR (dangerous sink AND input).
+// yaml.safe_load and psych.safe_load don't match the dangerousSinks substrings
+// (yaml.load(, psych.load), so files using only safe variants correctly return
+// false without an early-return short-circuit. The previous early-return caused a
+// false negative when both safe and unsafe variants appeared in the same file.
 func shouldAnalyzeRubyDeserializationCtx(ctx *model.DetectionContext) bool {
 	code := getStrippedCode(ctx)
 
@@ -161,11 +165,6 @@ func shouldAnalyzeRubyDeserializationCtx(ctx *model.DetectionContext) bool {
 		"messagepack.unpack",
 	}
 
-	safePatterns := []string{
-		"yaml.safe_load",
-		"psych.safe_load",
-	}
-
 	inputs := []string{
 		"params",
 		"request.body",
@@ -175,9 +174,6 @@ func shouldAnalyzeRubyDeserializationCtx(ctx *model.DetectionContext) bool {
 
 	if containsAny(code, criticalSinks) {
 		return true
-	}
-	if containsAny(code, safePatterns) {
-		return false
 	}
 	return containsAny(code, dangerousSinks) && containsAny(code, inputs)
 }
