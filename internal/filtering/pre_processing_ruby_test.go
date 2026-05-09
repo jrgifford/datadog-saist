@@ -176,3 +176,18 @@ func TestShouldAnalyzeRubyXpathi_Negative_PlainXml(t *testing.T) {
 	code := `class User; end`
 	assert.False(t, shouldAnalyzeRubyXpathiCtx(rubyCtx(code, "datadog/ruby-xpathi")))
 }
+
+func TestShouldAnalyzeRubyWeakhash_Positive_Md5(t *testing.T) {
+	code := `Digest::MD5.hexdigest(password)`
+	assert.True(t, shouldAnalyzeRubyWeakhashCtx(rubyCtx(code, "datadog/ruby-weakhash")))
+}
+
+func TestShouldAnalyzeRubyWeakhash_Positive_OpenSslSha1(t *testing.T) {
+	code := `OpenSSL::Digest.new('sha1')`
+	assert.True(t, shouldAnalyzeRubyWeakhashCtx(rubyCtx(code, "datadog/ruby-weakhash")))
+}
+
+func TestShouldAnalyzeRubyWeakhash_Negative_Sha256(t *testing.T) {
+	code := `Digest::SHA256.hexdigest(input)`
+	assert.False(t, shouldAnalyzeRubyWeakhashCtx(rubyCtx(code, "datadog/ruby-weakhash")))
+}

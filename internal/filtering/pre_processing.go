@@ -143,6 +143,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-weakhash":     shouldAnalyzeGoWeakhashCtx,
 	"datadog/python-weakhash": shouldAnalyzePythonWeakhashCtx,
 	"datadog/csharp-weakhash": shouldAnalyzeCSharpWeakhashCtx,
+	"datadog/ruby-weakhash":   shouldAnalyzeRubyWeakhashCtx,
 
 	// Insecure Cookie
 	"datadog/java-insecurecookie":   shouldAnalyzeJavaInsecurecookieCtx,

@@ -306,3 +306,28 @@ func shouldAnalyzeRubyXpathiCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, patterns)
 }
+
+// Ruby Weak Hash: MD5 or SHA-1 usage (prompt decides security context).
+func shouldAnalyzeRubyWeakhashCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	patterns := []string{
+		"digest::md5",
+		"digest::sha1",
+		"digest/md5",
+		"digest/sha1",
+		"md5.new",
+		"md5.hexdigest",
+		"md5.digest",
+		"sha1.new",
+		"sha1.hexdigest",
+		"openssl::digest::md5",
+		"openssl::digest::sha1",
+		"openssl::digest.new('md5'",
+		"openssl::digest.new(\"md5\"",
+		"openssl::digest.new('sha1'",
+		"openssl::digest.new(\"sha1\"",
+	}
+
+	return containsAny(code, patterns)
+}
