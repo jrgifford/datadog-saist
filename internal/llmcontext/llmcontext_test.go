@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	treesitter "github.com/tree-sitter/go-tree-sitter"
 	treesitterpython "github.com/tree-sitter/tree-sitter-python/bindings/go"
+	treesitterruby "github.com/tree-sitter/tree-sitter-ruby/bindings/go"
 )
 
 // Go tests
@@ -206,6 +207,70 @@ func TestPythonGetTags_EmptyCode(t *testing.T) {
 	tags, err := PythonGetTags(data)
 	assert.NoError(t, err)
 	assert.Len(t, tags, 0)
+}
+
+// Ruby tests
+
+func TestGetContextFromFileRuby(t *testing.T) {
+	t.Parallel()
+	tmpDir := t.TempDir()
+
+	err := os.WriteFile(
+		filepath.Join(tmpDir, "user.rb"),
+		[]byte("class User\n  def greet\n    helper_method\n  end\nend\n"),
+		0644,
+	)
+	assert.NoError(t, err)
+
+	llmContext, err := GetContextFromFile(tmpDir, "user.rb")
+	assert.NoError(t, err)
+	assert.Equal(t, llmContext.Language, model.Ruby)
+
+	// Tree-sitter-ruby parses a bare `helper_method` (no parens, no receiver) as a
+	// plain (identifier) inside body_statement, not as a (call method: ...) node, so
+	// the reference.call query in ruby.scm does not capture it. We get 2 tags here:
+	// User (class def) and greet (method def).
+	assert.Len(t, llmContext.Tags, 2)
+	assert.Equal(t, "User", llmContext.Tags[0].Name)
+	assert.Equal(t, model.TagDefinition, llmContext.Tags[0].Type)
+	assert.Equal(t, "greet", llmContext.Tags[1].Name)
+	assert.Equal(t, model.TagDefinition, llmContext.Tags[1].Type)
+}
+
+func TestRubyGetTags_FilteredFunctions(t *testing.T) {
+	t.Parallel()
+	code := `class FooSpec
+  def setup
+  end
+  def teardown
+  end
+  def test_real
+  end
+end`
+
+	parser := treesitter.NewParser()
+	defer parser.Close()
+	parser.SetLanguage(treesitter.NewLanguage(treesitterruby.Language()))
+
+	tree := parser.Parse([]byte(code), nil)
+	defer tree.Close()
+
+	data := GetFunctionData{
+		root:     tree.RootNode(),
+		path:     "user.rb",
+		code:     []byte(code),
+		language: model.Ruby,
+	}
+
+	tags, err := RubyGetTags(data)
+	assert.NoError(t, err)
+
+	// Class definition + test_real method only — setup and teardown are filtered.
+	assert.Len(t, tags, 2)
+	assert.Equal(t, "FooSpec", tags[0].Name)
+	assert.Equal(t, model.TagDefinition, tags[0].Type)
+	assert.Equal(t, "test_real", tags[1].Name)
+	assert.Equal(t, model.TagDefinition, tags[1].Type)
 }
 
 // Common stuff
