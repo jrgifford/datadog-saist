@@ -331,3 +331,19 @@ func shouldAnalyzeRubyWeakhashCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, patterns)
 }
+
+// Ruby Insecure Cookie: any cookie sink (CWE-614 — prompt checks Secure flag).
+func shouldAnalyzeRubyInsecurecookieCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	sinks := []string{
+		"cookies[",
+		"cookies.signed[",
+		"cookies.encrypted[",
+		"cookies.permanent[",
+		"response.set_cookie",
+		"set_cookie(",
+	}
+
+	return containsAny(code, sinks)
+}

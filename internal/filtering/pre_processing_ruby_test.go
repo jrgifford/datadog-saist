@@ -191,3 +191,18 @@ func TestShouldAnalyzeRubyWeakhash_Negative_Sha256(t *testing.T) {
 	code := `Digest::SHA256.hexdigest(input)`
 	assert.False(t, shouldAnalyzeRubyWeakhashCtx(rubyCtx(code, "datadog/ruby-weakhash")))
 }
+
+func TestShouldAnalyzeRubyInsecurecookie_Positive_CookiesAssign(t *testing.T) {
+	code := `cookies[:user] = "value"`
+	assert.True(t, shouldAnalyzeRubyInsecurecookieCtx(rubyCtx(code, "datadog/ruby-insecurecookie")))
+}
+
+func TestShouldAnalyzeRubyInsecurecookie_Positive_SetCookie(t *testing.T) {
+	code := `response.set_cookie("session", value: "abc")`
+	assert.True(t, shouldAnalyzeRubyInsecurecookieCtx(rubyCtx(code, "datadog/ruby-insecurecookie")))
+}
+
+func TestShouldAnalyzeRubyInsecurecookie_Negative_NoCookies(t *testing.T) {
+	code := `class Foo; end`
+	assert.False(t, shouldAnalyzeRubyInsecurecookieCtx(rubyCtx(code, "datadog/ruby-insecurecookie")))
+}

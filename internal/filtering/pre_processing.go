@@ -150,6 +150,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-insecurecookie":     shouldAnalyzeGoInsecurecookieCtx,
 	"datadog/python-insecurecookie": shouldAnalyzePythonInsecurecookieCtx,
 	"datadog/csharp-insecurecookie": shouldAnalyzeCSharpInsecurecookieCtx,
+	"datadog/ruby-insecurecookie":   shouldAnalyzeRubyInsecurecookieCtx,
 
 	// Access Control
 	"datadog/java-accesscontrol":   shouldAnalyzeJavaAccesscontrolCtx,
