@@ -95,3 +95,44 @@ func shouldAnalyzeRubyCmdiCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, cmdiPatterns)
 }
+
+// Ruby XSS: HTML content alone, OR (rendering sink AND request source).
+func shouldAnalyzeRubyXssCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	htmlHints := []string{
+		"<html", "<body", "<script", "<form", "<input", "<img", "<iframe",
+		"<div", "<span", "<a ", "<p>", "<p ",
+	}
+
+	sinks := []string{
+		".html_safe",
+		"raw(",
+		"<%==",
+		"concat(",
+		"render :inline",
+		"render inline:",
+		"render text:",
+		"response.body =",
+		"content_tag(",
+		"sanitize(",
+	}
+
+	sources := []string{
+		"params[",
+		"params.require(",
+		"params.permit",
+		"request.params",
+		"request.cookies",
+		"cookies[",
+		"session[",
+		"request.headers[",
+		"flash[",
+	}
+
+	hasHTML := containsAny(code, htmlHints)
+	hasSink := containsAny(code, sinks)
+	hasSource := containsAny(code, sources)
+
+	return hasHTML || (hasSink && hasSource)
+}

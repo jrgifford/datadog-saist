@@ -94,6 +94,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-xss":     shouldAnalyzeGoXssCtx,
 	"datadog/python-xss": shouldAnalyzePythonXssCtx,
 	"datadog/csharp-xss": shouldAnalyzeCSharpXssCtx,
+	"datadog/ruby-xss":   shouldAnalyzeRubyXssCtx,
 
 	// Deserialization
 	"datadog/java-deserialization":   shouldAnalyzeJavaDeserializationCtx,

@@ -63,3 +63,27 @@ func TestShouldAnalyzeRubyCmdi_Negative_NoExec(t *testing.T) {
 end`
 	assert.False(t, shouldAnalyzeRubyCmdiCtx(rubyCtx(code, "datadog/ruby-cmdi")))
 }
+
+func TestShouldAnalyzeRubyXss_Positive_HtmlSafe(t *testing.T) {
+	code := `def show
+  @html = params[:bio].html_safe
+end`
+	assert.True(t, shouldAnalyzeRubyXssCtx(rubyCtx(code, "datadog/ruby-xss")))
+}
+
+func TestShouldAnalyzeRubyXss_Positive_RawWithParams(t *testing.T) {
+	code := `<%= raw(params[:msg]) %>`
+	assert.True(t, shouldAnalyzeRubyXssCtx(rubyCtx(code, "datadog/ruby-xss")))
+}
+
+func TestShouldAnalyzeRubyXss_Positive_HtmlContent(t *testing.T) {
+	code := `<div><script>alert(1)</script></div>`
+	assert.True(t, shouldAnalyzeRubyXssCtx(rubyCtx(code, "datadog/ruby-xss")))
+}
+
+func TestShouldAnalyzeRubyXss_Negative_PlainModel(t *testing.T) {
+	code := `class User
+  attr_accessor :name
+end`
+	assert.False(t, shouldAnalyzeRubyXssCtx(rubyCtx(code, "datadog/ruby-xss")))
+}
