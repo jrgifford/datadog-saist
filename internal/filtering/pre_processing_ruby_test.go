@@ -39,3 +39,27 @@ func TestShouldAnalyzeRubySqli_Negative_NoSql(t *testing.T) {
 end`
 	assert.False(t, shouldAnalyzeRubySqliCtx(rubyCtx(code, "datadog/ruby-sqli")))
 }
+
+func TestShouldAnalyzeRubyCmdi_Positive_Backtick(t *testing.T) {
+	code := "result = `ls #{params[:dir]}`"
+	assert.True(t, shouldAnalyzeRubyCmdiCtx(rubyCtx(code, "datadog/ruby-cmdi")))
+}
+
+func TestShouldAnalyzeRubyCmdi_Positive_System(t *testing.T) {
+	code := `system("rm -rf #{path}")`
+	assert.True(t, shouldAnalyzeRubyCmdiCtx(rubyCtx(code, "datadog/ruby-cmdi")))
+}
+
+func TestShouldAnalyzeRubyCmdi_Positive_PercentX(t *testing.T) {
+	code := `out = %x{cat #{file}}`
+	assert.True(t, shouldAnalyzeRubyCmdiCtx(rubyCtx(code, "datadog/ruby-cmdi")))
+}
+
+func TestShouldAnalyzeRubyCmdi_Negative_NoExec(t *testing.T) {
+	code := `class Greeter
+  def hello
+    puts "hi"
+  end
+end`
+	assert.False(t, shouldAnalyzeRubyCmdiCtx(rubyCtx(code, "datadog/ruby-cmdi")))
+}

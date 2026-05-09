@@ -87,6 +87,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-cmdi":     shouldAnalyzeGoCmdiCtx,
 	"datadog/python-cmdi": shouldAnalyzePythonCmdiCtx,
 	"datadog/csharp-cmdi": shouldAnalyzeCSharpCmdiCtx,
+	"datadog/ruby-cmdi":   shouldAnalyzeRubyCmdiCtx,
 
 	// XSS
 	"datadog/java-xss":   shouldAnalyzeJavaXssCtx,

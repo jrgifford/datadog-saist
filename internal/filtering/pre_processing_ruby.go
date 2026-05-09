@@ -70,3 +70,28 @@ func shouldAnalyzeRubySqliCtx(ctx *model.DetectionContext) bool {
 	}
 	return false
 }
+
+// Ruby Command Injection: any of Ruby's shell-execution sinks present.
+func shouldAnalyzeRubyCmdiCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	cmdiPatterns := []string{
+		"`",
+		"%x{",
+		"system(",
+		"exec(",
+		"popen(",
+		"popen3",
+		"popen2",
+		"process.spawn",
+		"kernel.spawn",
+		"io.popen",
+		"open3.",
+		"pty.spawn",
+		"/bin/sh",
+		"/bin/bash",
+		"cmd.exe",
+	}
+
+	return containsAny(code, cmdiPatterns)
+}
