@@ -201,3 +201,36 @@ func shouldAnalyzeRubyBrokencryptoCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, weakPatterns)
 }
+
+// Ruby Path Traversal: file operation sink AND user input source.
+func shouldAnalyzeRubyPathtraversalCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	sinks := []string{
+		"file.open(",
+		"file.read(",
+		"file.write(",
+		"file.delete(",
+		"file.new(",
+		"io.read(",
+		"io.write(",
+		"kernel.open(",
+		"pathname.new(",
+		"dir.glob(",
+		"fileutils.",
+		"send_file ",
+		"send_data ",
+	}
+
+	sources := []string{
+		"params[",
+		"params.require",
+		"request.params",
+		"request.body",
+		"request.headers[",
+		"cookies[",
+		"uploaded_file",
+	}
+
+	return containsAny(code, sinks) && containsAny(code, sources)
+}

@@ -123,3 +123,18 @@ func TestShouldAnalyzeRubyBrokencrypto_Negative_AesOnly(t *testing.T) {
 	code := `c = OpenSSL::Cipher.new('aes-256-gcm')`
 	assert.False(t, shouldAnalyzeRubyBrokencryptoCtx(rubyCtx(code, "datadog/ruby-brokencrypto")))
 }
+
+func TestShouldAnalyzeRubyPathtraversal_Positive_FileOpenWithParams(t *testing.T) {
+	code := `File.open(params[:filename])`
+	assert.True(t, shouldAnalyzeRubyPathtraversalCtx(rubyCtx(code, "datadog/ruby-pathtraversal")))
+}
+
+func TestShouldAnalyzeRubyPathtraversal_Positive_SendFile(t *testing.T) {
+	code := `send_file params[:path]`
+	assert.True(t, shouldAnalyzeRubyPathtraversalCtx(rubyCtx(code, "datadog/ruby-pathtraversal")))
+}
+
+func TestShouldAnalyzeRubyPathtraversal_Negative_NoSource(t *testing.T) {
+	code := `File.open("/etc/hostname")`
+	assert.False(t, shouldAnalyzeRubyPathtraversalCtx(rubyCtx(code, "datadog/ruby-pathtraversal")))
+}

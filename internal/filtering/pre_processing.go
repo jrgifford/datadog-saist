@@ -115,6 +115,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-pathtraversal":     shouldAnalyzeGoPathtraversalCtx,
 	"datadog/python-pathtraversal": shouldAnalyzePythonPathtraversalCtx,
 	"datadog/csharp-pathtraversal": shouldAnalyzeCSharpPathtraversalCtx,
+	"datadog/ruby-pathtraversal":   shouldAnalyzeRubyPathtraversalCtx,
 
 	// Code Injection
 	"datadog/java-codei":   shouldAnalyzeJavaCodeiCtx,
