@@ -80,6 +80,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-sqli":     shouldAnalyzeGoSqliCtx,
 	"datadog/java-sqli":   shouldAnalyzeJavaSqliCtx,
 	"datadog/csharp-sqli": shouldAnalyzeCSharpSqliCtx,
+	"datadog/ruby-sqli":   shouldAnalyzeRubySqliCtx,
 
 	// Command Injection
 	"datadog/java-cmdi":   shouldAnalyzeJavaCmdiCtx,

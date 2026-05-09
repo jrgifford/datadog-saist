@@ -3,6 +3,8 @@ package filtering
 import (
 	"regexp"
 	"strings"
+
+	"github.com/DataDog/datadog-saist/internal/model"
 )
 
 var reRubyBlock = regexp.MustCompile(`(?ms)^=begin.*?^=end`)
@@ -20,4 +22,51 @@ func stripRubyComments(code string) string {
 		out = append(out, line)
 	}
 	return strings.Join(out, "\n")
+}
+
+// Ruby SQLi: require DB interaction AND SQL verbs, OR direct SQL strings with #{ } interpolation.
+func shouldAnalyzeRubySqliCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	dbHints := []string{
+		"activerecord",
+		".find_by_sql(",
+		".exec_query(",
+		".execute(",
+		".where(",
+		".connection.execute",
+		"sequel",
+		"mysql2",
+		"pg.connect",
+		"sqlite3",
+		"dataset.where",
+		"dm-core",
+		"mongoid",
+	}
+
+	sqlWords := []string{"select", "update", "insert", "delete", "from", "where"}
+
+	sqlStringPatterns := []string{
+		`"select `,
+		`'select `,
+		`"insert `,
+		`'insert `,
+		`"update `,
+		`'update `,
+		`"delete `,
+		`'delete `,
+	}
+
+	hasDb := containsAny(code, dbHints)
+	hasSqlWord := containsAnyWord(code, sqlWords)
+	hasSqlString := containsAny(code, sqlStringPatterns)
+	hasInterp := strings.Contains(code, "#{")
+
+	if hasDb && hasSqlWord {
+		return true
+	}
+	if hasSqlString && hasInterp {
+		return true
+	}
+	return false
 }
