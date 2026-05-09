@@ -217,7 +217,7 @@ func TestGetContextFromFileRuby(t *testing.T) {
 
 	err := os.WriteFile(
 		filepath.Join(tmpDir, "user.rb"),
-		[]byte("class User\n  def greet\n    helper_method\n  end\nend\n"),
+		[]byte("class User\n  def greet\n    helper_method()\n  end\nend\n"),
 		0644,
 	)
 	assert.NoError(t, err)
@@ -226,15 +226,14 @@ func TestGetContextFromFileRuby(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, llmContext.Language, model.Ruby)
 
-	// Tree-sitter-ruby parses a bare `helper_method` (no parens, no receiver) as a
-	// plain (identifier) inside body_statement, not as a (call method: ...) node, so
-	// the reference.call query in ruby.scm does not capture it. We get 2 tags here:
-	// User (class def) and greet (method def).
-	assert.Len(t, llmContext.Tags, 2)
+	// Expect 3 tags: User (class def), greet (method def), helper_method (call ref)
+	assert.Len(t, llmContext.Tags, 3)
 	assert.Equal(t, "User", llmContext.Tags[0].Name)
 	assert.Equal(t, model.TagDefinition, llmContext.Tags[0].Type)
 	assert.Equal(t, "greet", llmContext.Tags[1].Name)
 	assert.Equal(t, model.TagDefinition, llmContext.Tags[1].Type)
+	assert.Equal(t, "helper_method", llmContext.Tags[2].Name)
+	assert.Equal(t, model.TagReference, llmContext.Tags[2].Type)
 }
 
 func TestRubyGetTags_FilteredFunctions(t *testing.T) {
