@@ -279,3 +279,12 @@ func TestShouldAnalyzeRubyWeakrandomness_Negative_NoSecurityContext(t *testing.T
 end`
 	assert.False(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
 }
+
+func TestShouldAnalyzeRubyWeakrandomness_Negative_SecureRandomRand(t *testing.T) {
+	// SecureRandom.rand IS cryptographically strong despite the substring "rand".
+	// The filter must not flag it.
+	code := `def make_token
+  SecureRandom.rand(99999)
+end`
+	assert.False(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}

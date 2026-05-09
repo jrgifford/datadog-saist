@@ -13,6 +13,7 @@ var (
 	reRubyWeakRandomCall   = regexp.MustCompile(`\brandom\.\w+`)
 	reRubyWeakRandTopLevel = regexp.MustCompile(`\brand\(`)
 	reRubyWeakKernelRand   = regexp.MustCompile(`\bkernel\.rand\b`)
+	reRubySecureRandomCall = regexp.MustCompile(`\bsecurerandom\.\w+`)
 )
 
 func stripRubyComments(code string) string {
@@ -420,9 +421,13 @@ func shouldAnalyzeRubyTrustboundaryCtx(ctx *model.DetectionContext) bool {
 func shouldAnalyzeRubyWeakrandomnessCtx(ctx *model.DetectionContext) bool {
 	code := getStrippedCode(ctx)
 
-	hasWeakRandom := reRubyWeakRandomCall.MatchString(code) ||
-		reRubyWeakRandTopLevel.MatchString(code) ||
-		reRubyWeakKernelRand.MatchString(code)
+	// Strip SecureRandom.X calls so they don't false-trigger \brand( and
+	// (for clarity) so the regex set has a single source of truth.
+	scrubbed := reRubySecureRandomCall.ReplaceAllString(code, "")
+
+	hasWeakRandom := reRubyWeakRandomCall.MatchString(scrubbed) ||
+		reRubyWeakRandTopLevel.MatchString(scrubbed) ||
+		reRubyWeakKernelRand.MatchString(scrubbed)
 
 	if !hasWeakRandom {
 		return false
