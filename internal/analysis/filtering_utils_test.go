@@ -295,3 +295,57 @@ end
 		t.Fatalf("expected production file NOT to be detected as test")
 	}
 }
+
+func TestIsGeneratedFile_Ruby_Headers(t *testing.T) {
+	// not generated
+	path := writeTempFile(t, ".rb", "class User\nend\n")
+	gen, err := IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if gen {
+		t.Fatalf("expected non-generated Ruby file")
+	}
+
+	// Rails schema.rb header
+	path = writeTempFile(t, ".rb", "ActiveRecord::Schema.define(version: 2024_01_01_000000) do\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file (ActiveRecord::Schema)")
+	}
+
+	// auto-generated comment
+	path = writeTempFile(t, ".rb", "# This file is auto-generated\nclass Foo\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file (auto-generated header)")
+	}
+}
+
+func TestIsGeneratedFile_Ruby_Suffixes(t *testing.T) {
+	// _pb.rb (protobuf)
+	path := writeTempFile(t, "_pb.rb", "class Foo\nend\n")
+	gen, err := IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file based on _pb.rb suffix")
+	}
+
+	// _services_pb.rb (gRPC)
+	path = writeTempFile(t, "_services_pb.rb", "module Foo\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file based on _services_pb.rb suffix")
+	}
+}
