@@ -6,6 +6,9 @@ import (
 	"github.com/DataDog/datadog-saist/internal/model"
 )
 
+// stripCSharpComments reuses reJavaBlock and reJavaLine from
+// pre_processing_java.go since C# shares Java's /* */ and // comment syntax.
+// Renaming or removing those regexes requires updating this function too.
 func stripCSharpComments(code string) string {
 	// C# uses same comment syntax as Java: /* ... */ and //
 	code = reJavaBlock.ReplaceAllString(code, "")
