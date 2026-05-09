@@ -138,3 +138,18 @@ func TestShouldAnalyzeRubyPathtraversal_Negative_NoSource(t *testing.T) {
 	code := `File.open("/etc/hostname")`
 	assert.False(t, shouldAnalyzeRubyPathtraversalCtx(rubyCtx(code, "datadog/ruby-pathtraversal")))
 }
+
+func TestShouldAnalyzeRubyCodei_Positive_Eval(t *testing.T) {
+	code := `eval(params[:expr])`
+	assert.True(t, shouldAnalyzeRubyCodeiCtx(rubyCtx(code, "datadog/ruby-codei")))
+}
+
+func TestShouldAnalyzeRubyCodei_Positive_Send(t *testing.T) {
+	code := `obj.send(params[:method])`
+	assert.True(t, shouldAnalyzeRubyCodeiCtx(rubyCtx(code, "datadog/ruby-codei")))
+}
+
+func TestShouldAnalyzeRubyCodei_Negative_NoSource(t *testing.T) {
+	code := `eval("1 + 1")`
+	assert.False(t, shouldAnalyzeRubyCodeiCtx(rubyCtx(code, "datadog/ruby-codei")))
+}

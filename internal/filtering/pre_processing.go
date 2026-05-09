@@ -122,6 +122,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-codei":     shouldAnalyzeGoCodeiCtx,
 	"datadog/python-codei": shouldAnalyzePythonCodeiCtx,
 	"datadog/csharp-codei": shouldAnalyzeCSharpCodeiCtx,
+	"datadog/ruby-codei":   shouldAnalyzeRubyCodeiCtx,
 
 	// LDAP Injection
 	"datadog/java-ldapi":   shouldAnalyzeJavaLdapiCtx,

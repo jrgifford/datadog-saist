@@ -234,3 +234,33 @@ func shouldAnalyzeRubyPathtraversalCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, sinks) && containsAny(code, sources)
 }
+
+// Ruby Code Injection: dynamic evaluation sink AND user input source.
+func shouldAnalyzeRubyCodeiCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	sinks := []string{
+		"eval(",
+		"instance_eval(",
+		"class_eval(",
+		"module_eval(",
+		"binding.eval",
+		"send(",
+		"public_send(",
+		"__send__(",
+		"define_method",
+		"const_get(",
+		"constantize",
+		"safe_constantize",
+	}
+
+	sources := []string{
+		"params[",
+		"request.params",
+		"request.body",
+		"cookies[",
+		"session[",
+	}
+
+	return containsAny(code, sinks) && containsAny(code, sources)
+}
