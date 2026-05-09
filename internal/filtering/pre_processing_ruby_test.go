@@ -206,3 +206,26 @@ func TestShouldAnalyzeRubyInsecurecookie_Negative_NoCookies(t *testing.T) {
 	code := `class Foo; end`
 	assert.False(t, shouldAnalyzeRubyInsecurecookieCtx(rubyCtx(code, "datadog/ruby-insecurecookie")))
 }
+
+func TestShouldAnalyzeRubyAccesscontrol_Positive_RailsController(t *testing.T) {
+	code := `class UsersController < ApplicationController
+  def show
+    @user = User.find(params[:id])
+  end
+end`
+	assert.True(t, shouldAnalyzeRubyAccesscontrolCtx(rubyCtx(code, "datadog/ruby-accesscontrol")))
+}
+
+func TestShouldAnalyzeRubyAccesscontrol_Positive_Sinatra(t *testing.T) {
+	code := `get '/users/:id' do
+  User.find_by_id(params[:id])
+end`
+	assert.True(t, shouldAnalyzeRubyAccesscontrolCtx(rubyCtx(code, "datadog/ruby-accesscontrol")))
+}
+
+func TestShouldAnalyzeRubyAccesscontrol_Negative_PlainModel(t *testing.T) {
+	code := `class User
+  def initialize; end
+end`
+	assert.False(t, shouldAnalyzeRubyAccesscontrolCtx(rubyCtx(code, "datadog/ruby-accesscontrol")))
+}

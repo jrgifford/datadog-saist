@@ -157,6 +157,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-accesscontrol":     shouldAnalyzeGoAccesscontrolCtx,
 	"datadog/python-accesscontrol": shouldAnalyzePythonAccesscontrolCtx,
 	"datadog/csharp-accesscontrol": shouldAnalyzeCSharpAccesscontrolCtx,
+	"datadog/ruby-accesscontrol":   shouldAnalyzeRubyAccesscontrolCtx,
 
 	// Trust Boundary
 	"datadog/java-trustboundary":   shouldAnalyzeJavaTrustboundaryCtx,

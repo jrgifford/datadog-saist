@@ -347,3 +347,43 @@ func shouldAnalyzeRubyInsecurecookieCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, sinks)
 }
+
+// Ruby Access Control / IDOR: HTTP endpoint AND user-supplied ID lookup.
+func shouldAnalyzeRubyAccesscontrolCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	endpoints := []string{
+		"applicationcontroller",
+		"actioncontroller",
+		"< actioncontroller",
+		"def index",
+		"def show",
+		"def create",
+		"def update",
+		"def destroy",
+		"before_action",
+		"before_filter",
+		"skip_before_action",
+		"get '/",
+		"post '/",
+		"put '/",
+		"delete '/",
+		"get \"/",
+		"post \"/",
+		"put \"/",
+		"delete \"/",
+	}
+
+	idAccess := []string{
+		"params[:id]",
+		"params['id']",
+		"params[\"id\"]",
+		".find(params",
+		".find_by(",
+		".find_by_id(",
+		"where(id:",
+		"where(\"id =",
+	}
+
+	return containsAny(code, endpoints) && containsAny(code, idAccess)
+}
