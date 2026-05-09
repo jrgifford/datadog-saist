@@ -129,6 +129,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-ldapi":     shouldAnalyzeGoLdapiCtx,
 	"datadog/python-ldapi": shouldAnalyzePythonLdapiCtx,
 	"datadog/csharp-ldapi": shouldAnalyzeCSharpLdapiCtx,
+	"datadog/ruby-ldapi":   shouldAnalyzeRubyLdapiCtx,
 
 	// XPath Injection
 	"datadog/java-xpathi":   shouldAnalyzeJavaXpathiCtx,

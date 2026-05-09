@@ -153,3 +153,15 @@ func TestShouldAnalyzeRubyCodei_Negative_NoSource(t *testing.T) {
 	code := `eval("1 + 1")`
 	assert.False(t, shouldAnalyzeRubyCodeiCtx(rubyCtx(code, "datadog/ruby-codei")))
 }
+
+func TestShouldAnalyzeRubyLdapi_Positive_NetLdap(t *testing.T) {
+	code := `require 'net/ldap'
+ldap = Net::LDAP.new
+ldap.bind`
+	assert.True(t, shouldAnalyzeRubyLdapiCtx(rubyCtx(code, "datadog/ruby-ldapi")))
+}
+
+func TestShouldAnalyzeRubyLdapi_Negative_NoLdap(t *testing.T) {
+	code := `class Foo; end`
+	assert.False(t, shouldAnalyzeRubyLdapiCtx(rubyCtx(code, "datadog/ruby-ldapi")))
+}

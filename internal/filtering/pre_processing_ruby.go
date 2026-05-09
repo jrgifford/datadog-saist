@@ -264,3 +264,25 @@ func shouldAnalyzeRubyCodeiCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, sinks) && containsAny(code, sources)
 }
+
+// Ruby LDAP Injection: any LDAP API or DN component present.
+func shouldAnalyzeRubyLdapiCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	patterns := []string{
+		"net::ldap",
+		"require 'net/ldap'",
+		"require \"net/ldap\"",
+		"require 'net-ldap'",
+		"require \"net-ldap\"",
+		"ldap.bind",
+		"ldap.search",
+		":filter =>",
+		"filter:",
+		"dc=",
+		"cn=",
+		"ou=",
+	}
+
+	return containsAny(code, patterns)
+}
