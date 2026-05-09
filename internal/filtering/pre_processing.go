@@ -24,6 +24,8 @@ func codeUsedForDetection(inputCode string, language model.Language) string {
 		return stripPythonComments(inputCode)
 	case model.CSharp:
 		return stripCSharpComments(inputCode)
+	case model.Ruby:
+		return stripRubyComments(inputCode)
 	default:
 		return inputCode
 	}
