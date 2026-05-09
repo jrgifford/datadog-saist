@@ -136,6 +136,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-xpathi":     shouldAnalyzeGoXpathiCtx,
 	"datadog/python-xpathi": shouldAnalyzePythonXpathiCtx,
 	"datadog/csharp-xpathi": shouldAnalyzeCSharpXpathiCtx,
+	"datadog/ruby-xpathi":   shouldAnalyzeRubyXpathiCtx,
 
 	// Weak Hash
 	"datadog/java-weakhash":   shouldAnalyzeJavaWeakhashCtx,

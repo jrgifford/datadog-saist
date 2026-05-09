@@ -165,3 +165,14 @@ func TestShouldAnalyzeRubyLdapi_Negative_NoLdap(t *testing.T) {
 	code := `class Foo; end`
 	assert.False(t, shouldAnalyzeRubyLdapiCtx(rubyCtx(code, "datadog/ruby-ldapi")))
 }
+
+func TestShouldAnalyzeRubyXpathi_Positive_Nokogiri(t *testing.T) {
+	code := `doc = Nokogiri::XML(input)
+doc.xpath("//user[@name='#{name}']")`
+	assert.True(t, shouldAnalyzeRubyXpathiCtx(rubyCtx(code, "datadog/ruby-xpathi")))
+}
+
+func TestShouldAnalyzeRubyXpathi_Negative_PlainXml(t *testing.T) {
+	code := `class User; end`
+	assert.False(t, shouldAnalyzeRubyXpathiCtx(rubyCtx(code, "datadog/ruby-xpathi")))
+}

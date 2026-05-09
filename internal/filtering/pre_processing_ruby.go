@@ -286,3 +286,23 @@ func shouldAnalyzeRubyLdapiCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, patterns)
 }
+
+// Ruby XPath Injection: any XPath API present.
+func shouldAnalyzeRubyXpathiCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	patterns := []string{
+		"nokogiri",
+		"require 'nokogiri'",
+		"require \"nokogiri\"",
+		".xpath(",
+		".at_xpath(",
+		"rexml",
+		"require 'rexml'",
+		"require \"rexml\"",
+		"rexml/document",
+		"xpath::",
+	}
+
+	return containsAny(code, patterns)
+}
