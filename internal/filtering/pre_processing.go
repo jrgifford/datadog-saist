@@ -101,6 +101,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-deserialization":     shouldAnalyzeGoDeserializationCtx,
 	"datadog/python-deserialization": shouldAnalyzePythonDeserializationCtx,
 	"datadog/csharp-deserialization": shouldAnalyzeCSharpDeserializationCtx,
+	"datadog/ruby-deserialization":   shouldAnalyzeRubyDeserializationCtx,
 
 	// Broken Cryptography
 	"datadog/java-brokencrypto":   shouldAnalyzeJavaBrokencryptoCtx,

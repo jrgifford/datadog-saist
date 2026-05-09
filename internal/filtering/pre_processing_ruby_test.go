@@ -87,3 +87,24 @@ func TestShouldAnalyzeRubyXss_Negative_PlainModel(t *testing.T) {
 end`
 	assert.False(t, shouldAnalyzeRubyXssCtx(rubyCtx(code, "datadog/ruby-xss")))
 }
+
+func TestShouldAnalyzeRubyDeserialization_Positive_Marshal(t *testing.T) {
+	code := `obj = Marshal.load(some_data)`
+	assert.True(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
+}
+
+func TestShouldAnalyzeRubyDeserialization_Positive_YamlLoadWithRequest(t *testing.T) {
+	code := `obj = YAML.load(request.body.read)`
+	assert.True(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
+}
+
+func TestShouldAnalyzeRubyDeserialization_Negative_YamlSafeLoad(t *testing.T) {
+	code := `obj = YAML.safe_load(request.body.read)`
+	assert.False(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
+}
+
+func TestShouldAnalyzeRubyDeserialization_Negative_NoSink(t *testing.T) {
+	code := `class User
+end`
+	assert.False(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
+}

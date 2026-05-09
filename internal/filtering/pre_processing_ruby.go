@@ -136,3 +136,41 @@ func shouldAnalyzeRubyXssCtx(ctx *model.DetectionContext) bool {
 
 	return hasHTML || (hasSink && hasSource)
 }
+
+// Ruby Deserialization: critical sinks alone (Marshal.load), OR (dangerous sink AND input AND not safe variant).
+func shouldAnalyzeRubyDeserializationCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	criticalSinks := []string{
+		"marshal.load(",
+		"marshal.restore(",
+	}
+
+	dangerousSinks := []string{
+		"yaml.load(",
+		"yaml.unsafe_load",
+		"psych.load",
+		"oj.load(",
+		"messagepack.unpack",
+	}
+
+	safePatterns := []string{
+		"yaml.safe_load",
+		"psych.safe_load",
+	}
+
+	inputs := []string{
+		"params",
+		"request.body",
+		"file.read",
+		"socket",
+	}
+
+	if containsAny(code, criticalSinks) {
+		return true
+	}
+	if containsAny(code, safePatterns) {
+		return false
+	}
+	return containsAny(code, dangerousSinks) && containsAny(code, inputs)
+}
