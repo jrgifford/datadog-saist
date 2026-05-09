@@ -66,6 +66,19 @@ var pythonTestPathPatterns = []string{
 	"**/*_test.py",
 }
 
+var rubyTestPathPatterns = []string{
+	"**/spec/**/*.rb",
+	"**/*_spec.rb",
+	"**/test/**/*.rb",
+	"**/*_test.rb",
+	"**/features/**/*.rb",
+	"**/spec_helper.rb",
+	"**/rails_helper.rb",
+	"**/test_helper.rb",
+	"**/factories/**",
+	"**/fixtures/**",
+}
+
 var DefaultIgnoredGlobs = []string{
 	"**/node_modules/**/*",
 	"**/jspm_packages/**/*",
@@ -272,6 +285,12 @@ func hasTestLikePath(path string, language model.Language) bool {
 		patterns = append(patterns, pythonTestPathPatterns...)
 		return matchesAnyGlob(path, patterns)
 
+	case model.Ruby:
+		var patterns []string
+		patterns = append(patterns, defaultTestPaths...)
+		patterns = append(patterns, rubyTestPathPatterns...)
+		return matchesAnyGlob(path, patterns)
+
 	default:
 		// For other languages we don't classify here
 		return false
@@ -288,6 +307,8 @@ func hasTestLikeImport(language model.Language, code, path string) bool {
 		return javaHasTestLikeImport(code)
 	case model.Python:
 		return pythonHasTestLikeImport(code)
+	case model.Ruby:
+		return rubyHasTestLikeImport(code)
 	default:
 		return false
 	}
@@ -431,6 +452,28 @@ func pythonHasTestLikeImport(code string) bool {
 func pythonImportMatches(module string, prefixes []string) bool {
 	for _, prefix := range prefixes {
 		if module == prefix || strings.HasPrefix(module, prefix+".") {
+			return true
+		}
+	}
+	return false
+}
+
+// ----- Ruby import detection -----
+func rubyHasTestLikeImport(code string) bool {
+	hints := []string{
+		"require 'rspec'",
+		"require \"rspec\"",
+		"require 'minitest",
+		"require \"minitest",
+		"require 'test/unit'",
+		"require \"test/unit\"",
+		"require 'cucumber'",
+		"require \"cucumber\"",
+		"RSpec.describe",
+		"Minitest::Test",
+	}
+	for _, h := range hints {
+		if strings.Contains(code, h) {
 			return true
 		}
 	}
