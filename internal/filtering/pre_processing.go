@@ -164,6 +164,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-trustboundary":     shouldAnalyzeGoTrustboundaryCtx,
 	"datadog/python-trustboundary": shouldAnalyzePythonTrustboundaryCtx,
 	"datadog/csharp-trustboundary": shouldAnalyzeCSharpTrustboundaryCtx,
+	"datadog/ruby-trustboundary":   shouldAnalyzeRubyTrustboundaryCtx,
 
 	// Weak Randomness
 	"datadog/java-weakrandomness":   shouldAnalyzeJavaWeakrandomnessCtx,

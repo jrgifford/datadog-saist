@@ -229,3 +229,13 @@ func TestShouldAnalyzeRubyAccesscontrol_Negative_PlainModel(t *testing.T) {
 end`
 	assert.False(t, shouldAnalyzeRubyAccesscontrolCtx(rubyCtx(code, "datadog/ruby-accesscontrol")))
 }
+
+func TestShouldAnalyzeRubyTrustboundary_Positive_SessionWriteFromParams(t *testing.T) {
+	code := `session[:role] = params[:role]`
+	assert.True(t, shouldAnalyzeRubyTrustboundaryCtx(rubyCtx(code, "datadog/ruby-trustboundary")))
+}
+
+func TestShouldAnalyzeRubyTrustboundary_Negative_NoSession(t *testing.T) {
+	code := `puts params[:role]`
+	assert.False(t, shouldAnalyzeRubyTrustboundaryCtx(rubyCtx(code, "datadog/ruby-trustboundary")))
+}

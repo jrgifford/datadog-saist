@@ -387,3 +387,24 @@ func shouldAnalyzeRubyAccesscontrolCtx(ctx *model.DetectionContext) bool {
 
 	return containsAny(code, endpoints) && containsAny(code, idAccess)
 }
+
+// Ruby Trust Boundary: session/cookie/flash storage AND user input source.
+func shouldAnalyzeRubyTrustboundaryCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	sessionStorage := []string{
+		"session[",
+		"cookies[",
+		"flash[",
+	}
+
+	sources := []string{
+		"params[",
+		"request.params",
+		"request.body",
+		"request.headers[",
+		"request.env[",
+	}
+
+	return containsAny(code, sessionStorage) && containsAny(code, sources)
+}
