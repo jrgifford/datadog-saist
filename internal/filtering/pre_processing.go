@@ -108,6 +108,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-brokencrypto":     shouldAnalyzeGoBrokencryptoCtx,
 	"datadog/python-brokencrypto": shouldAnalyzePythonBrokencryptoCtx,
 	"datadog/csharp-brokencrypto": shouldAnalyzeCSharpBrokencryptoCtx,
+	"datadog/ruby-brokencrypto":   shouldAnalyzeRubyBrokencryptoCtx,
 
 	// Path Traversal
 	"datadog/java-pathtraversal":   shouldAnalyzeJavaPathtraversalCtx,

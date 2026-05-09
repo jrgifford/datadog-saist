@@ -108,3 +108,18 @@ func TestShouldAnalyzeRubyDeserialization_Negative_NoSink(t *testing.T) {
 end`
 	assert.False(t, shouldAnalyzeRubyDeserializationCtx(rubyCtx(code, "datadog/ruby-deserialization")))
 }
+
+func TestShouldAnalyzeRubyBrokencrypto_Positive_DesCipher(t *testing.T) {
+	code := `c = OpenSSL::Cipher.new('des-cbc')`
+	assert.True(t, shouldAnalyzeRubyBrokencryptoCtx(rubyCtx(code, "datadog/ruby-brokencrypto")))
+}
+
+func TestShouldAnalyzeRubyBrokencrypto_Positive_SmallRsa(t *testing.T) {
+	code := `key = OpenSSL::PKey::RSA.generate(512)`
+	assert.True(t, shouldAnalyzeRubyBrokencryptoCtx(rubyCtx(code, "datadog/ruby-brokencrypto")))
+}
+
+func TestShouldAnalyzeRubyBrokencrypto_Negative_AesOnly(t *testing.T) {
+	code := `c = OpenSSL::Cipher.new('aes-256-gcm')`
+	assert.False(t, shouldAnalyzeRubyBrokencryptoCtx(rubyCtx(code, "datadog/ruby-brokencrypto")))
+}

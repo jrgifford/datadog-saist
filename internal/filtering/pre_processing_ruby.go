@@ -174,3 +174,30 @@ func shouldAnalyzeRubyDeserializationCtx(ctx *model.DetectionContext) bool {
 	}
 	return containsAny(code, dangerousSinks) && containsAny(code, inputs)
 }
+
+// Ruby Broken Crypto: only flag files that use weak algorithms (DES, 3DES, RC4, RC2, Blowfish, small RSA).
+func shouldAnalyzeRubyBrokencryptoCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	weakPatterns := []string{
+		"openssl::cipher::des",
+		"cipher.new('des'",
+		"cipher.new(\"des\"",
+		"'des-cbc'",
+		"'des-ecb'",
+		"'des-ede'",
+		"\"des-cbc\"",
+		"\"des-ecb\"",
+		"\"des-ede\"",
+		"'rc4'",
+		"\"rc4\"",
+		"'rc2'",
+		"\"rc2\"",
+		"'bf-cbc'",
+		"\"bf-cbc\"",
+		"rsa.generate(512)",
+		"rsa.generate(1024)",
+	}
+
+	return containsAny(code, weakPatterns)
+}
