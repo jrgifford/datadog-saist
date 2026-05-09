@@ -239,3 +239,43 @@ func TestShouldAnalyzeRubyTrustboundary_Negative_NoSession(t *testing.T) {
 	code := `puts params[:role]`
 	assert.False(t, shouldAnalyzeRubyTrustboundaryCtx(rubyCtx(code, "datadog/ruby-trustboundary")))
 }
+
+func TestShouldAnalyzeRubyWeakrandomness_Positive_RandomRandWithToken(t *testing.T) {
+	code := `def make_token
+  Random.rand(10000).to_s
+end`
+	assert.True(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}
+
+func TestShouldAnalyzeRubyWeakrandomness_Positive_BareRandWithPassword(t *testing.T) {
+	code := `def make_password
+  rand(99999)
+end`
+	assert.True(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}
+
+func TestShouldAnalyzeRubyWeakrandomness_Positive_MixedFile(t *testing.T) {
+	// File uses both SecureRandom (strong) and Random.rand (weak) — must still flag.
+	code := `def make_id
+  SecureRandom.uuid
+end
+
+def make_password_token
+  Random.rand(99999)
+end`
+	assert.True(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}
+
+func TestShouldAnalyzeRubyWeakrandomness_Negative_OnlySecureRandom(t *testing.T) {
+	code := `def make_password
+  SecureRandom.hex(16)
+end`
+	assert.False(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}
+
+func TestShouldAnalyzeRubyWeakrandomness_Negative_NoSecurityContext(t *testing.T) {
+	code := `def shuffle_cards
+  Random.rand(52)
+end`
+	assert.False(t, shouldAnalyzeRubyWeakrandomnessCtx(rubyCtx(code, "datadog/ruby-weakrandomness")))
+}

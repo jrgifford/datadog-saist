@@ -9,6 +9,12 @@ import (
 
 var reRubyBlock = regexp.MustCompile(`(?ms)^=begin.*?^=end`)
 
+var (
+	reRubyWeakRandomCall   = regexp.MustCompile(`\brandom\.\w+`)
+	reRubyWeakRandTopLevel = regexp.MustCompile(`\brand\(`)
+	reRubyWeakKernelRand   = regexp.MustCompile(`\bkernel\.rand\b`)
+)
+
 func stripRubyComments(code string) string {
 	code = reRubyBlock.ReplaceAllString(code, "")
 
@@ -407,4 +413,40 @@ func shouldAnalyzeRubyTrustboundaryCtx(ctx *model.DetectionContext) bool {
 	}
 
 	return containsAny(code, sessionStorage) && containsAny(code, sources)
+}
+
+// Ruby Weak Randomness: Random.X / Kernel.rand / top-level rand() in security contexts.
+// Uses regex word boundaries to distinguish Random.rand from SecureRandom.rand.
+func shouldAnalyzeRubyWeakrandomnessCtx(ctx *model.DetectionContext) bool {
+	code := getStrippedCode(ctx)
+
+	hasWeakRandom := reRubyWeakRandomCall.MatchString(code) ||
+		reRubyWeakRandTopLevel.MatchString(code) ||
+		reRubyWeakKernelRand.MatchString(code)
+
+	if !hasWeakRandom {
+		return false
+	}
+
+	securityContext := []string{
+		"token",
+		"password",
+		"session",
+		"secret",
+		"key",
+		"otp",
+		"verification",
+		"csrf",
+		"nonce",
+		"apikey",
+		"api_key",
+		"cookie",
+		"rememberme",
+		"remember_me",
+		"auth",
+		"login",
+		"credential",
+	}
+
+	return containsAny(code, securityContext)
 }

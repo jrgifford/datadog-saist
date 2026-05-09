@@ -171,6 +171,7 @@ var ruleFilters = map[string]ruleFilterFunc{
 	"datadog/go-weakrandomness":     shouldAnalyzeGoWeakrandomnessCtx,
 	"datadog/python-weakrandomness": shouldAnalyzePythonWeakrandomnessCtx,
 	"datadog/csharp-weakrandomness": shouldAnalyzeCSharpWeakrandomnessCtx,
+	"datadog/ruby-weakrandomness":   shouldAnalyzeRubyWeakrandomnessCtx,
 }
 
 // ShouldAnalyze does a very early, cheap filter to decide if a file is worth
