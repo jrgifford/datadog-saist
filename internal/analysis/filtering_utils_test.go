@@ -212,3 +212,140 @@ func TestIsGeneratedFile_FileNotFound(t *testing.T) {
 		t.Fatalf("expected error for non-existent file")
 	}
 }
+
+func TestIsTestFileByPath_Ruby_SpecFiles(t *testing.T) {
+	if !IsTestFileByPath("spec/models/user_spec.rb", model.Ruby) {
+		t.Fatalf("expected spec/models/user_spec.rb to be a test file")
+	}
+	if !IsTestFileByPath("spec/foo_spec.rb", model.Ruby) {
+		t.Fatalf("expected spec/foo_spec.rb to be a test file")
+	}
+}
+
+func TestIsTestFileByPath_Ruby_TestFiles(t *testing.T) {
+	if !IsTestFileByPath("test/models/user_test.rb", model.Ruby) {
+		t.Fatalf("expected test/models/user_test.rb to be a test file")
+	}
+	if !IsTestFileByPath("test/test_helper.rb", model.Ruby) {
+		t.Fatalf("expected test/test_helper.rb to be a test file")
+	}
+}
+
+func TestIsTestFileByPath_Ruby_Helpers(t *testing.T) {
+	if !IsTestFileByPath("spec/spec_helper.rb", model.Ruby) {
+		t.Fatalf("expected spec_helper.rb to be a test file")
+	}
+	if !IsTestFileByPath("spec/rails_helper.rb", model.Ruby) {
+		t.Fatalf("expected rails_helper.rb to be a test file")
+	}
+}
+
+func TestIsTestFileByPath_Ruby_Cucumber(t *testing.T) {
+	if !IsTestFileByPath("features/login.rb", model.Ruby) {
+		t.Fatalf("expected features/login.rb to be a test file")
+	}
+}
+
+func TestIsTestFileByPath_Ruby_FactoriesFixtures(t *testing.T) {
+	if !IsTestFileByPath("spec/factories/users.rb", model.Ruby) {
+		t.Fatalf("expected spec/factories/users.rb to be a test file")
+	}
+	if !IsTestFileByPath("spec/fixtures/data.rb", model.Ruby) {
+		t.Fatalf("expected spec/fixtures/data.rb to be a test file")
+	}
+}
+
+func TestIsTestFileByPath_Ruby_NonTestFiles(t *testing.T) {
+	if IsTestFileByPath("app/models/user.rb", model.Ruby) {
+		t.Fatalf("expected app/models/user.rb NOT to be a test file")
+	}
+	if IsTestFileByPath("lib/foo.rb", model.Ruby) {
+		t.Fatalf("expected lib/foo.rb NOT to be a test file")
+	}
+}
+
+func TestIsTestFileByContent_Ruby_RSpec(t *testing.T) {
+	rspec := `require 'rspec'
+
+RSpec.describe User do
+end
+`
+	if !IsTestFileByContent([]byte(rspec), "lib/foo.rb", model.Ruby) {
+		t.Fatalf("expected RSpec file to be detected as test")
+	}
+}
+
+func TestIsTestFileByContent_Ruby_Minitest(t *testing.T) {
+	minitest := `require 'minitest/autorun'
+
+class FooTest < Minitest::Test
+end
+`
+	if !IsTestFileByContent([]byte(minitest), "lib/foo.rb", model.Ruby) {
+		t.Fatalf("expected Minitest file to be detected as test")
+	}
+}
+
+func TestIsTestFileByContent_Ruby_Production(t *testing.T) {
+	prod := `class User
+  def greet; end
+end
+`
+	if IsTestFileByContent([]byte(prod), "lib/foo.rb", model.Ruby) {
+		t.Fatalf("expected production file NOT to be detected as test")
+	}
+}
+
+func TestIsGeneratedFile_Ruby_Headers(t *testing.T) {
+	// not generated
+	path := writeTempFile(t, ".rb", "class User\nend\n")
+	gen, err := IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if gen {
+		t.Fatalf("expected non-generated Ruby file")
+	}
+
+	// Rails schema.rb header
+	path = writeTempFile(t, ".rb", "ActiveRecord::Schema.define(version: 2024_01_01_000000) do\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file (ActiveRecord::Schema)")
+	}
+
+	// auto-generated comment
+	path = writeTempFile(t, ".rb", "# This file is auto-generated\nclass Foo\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file (auto-generated header)")
+	}
+}
+
+func TestIsGeneratedFile_Ruby_Suffixes(t *testing.T) {
+	// _pb.rb (protobuf)
+	path := writeTempFile(t, "_pb.rb", "class Foo\nend\n")
+	gen, err := IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file based on _pb.rb suffix")
+	}
+
+	// _services_pb.rb (gRPC)
+	path = writeTempFile(t, "_services_pb.rb", "module Foo\nend\n")
+	gen, err = IsGeneratedFile(path, model.Ruby)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !gen {
+		t.Fatalf("expected generated Ruby file based on _services_pb.rb suffix")
+	}
+}

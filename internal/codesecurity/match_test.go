@@ -48,3 +48,21 @@ func main() { db.Query("SELECT " + x) }`), 0o600))
 	m2 := MatchFilesToRules(files, rules)
 	assert.Empty(t, m2["handler.go"])
 }
+
+func TestMatchFilesToRules_Ruby(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "app.rb")
+	require.NoError(t, os.WriteFile(p, []byte("class Foo; end"), 0o600))
+
+	rules := []api.AiPrompt{{
+		ID:    "datadog/ruby-sqli",
+		Globs: []string{"**/*.rb"},
+	}}
+	files := []SourceFile{{
+		RelPath: "app.rb",
+		AbsPath: p,
+		Lang:    model.Ruby,
+	}}
+	m := MatchFilesToRules(files, rules)
+	assert.Equal(t, []string{"datadog/ruby-sqli"}, m["app.rb"])
+}

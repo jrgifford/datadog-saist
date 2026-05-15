@@ -52,3 +52,29 @@ func TestLanguageStringPython(t *testing.T) {
 func TestLanguageStringUnknown(t *testing.T) {
 	assert.Equal(t, "LanguageUnknown", LanguageUnknown.String())
 }
+
+func TestGetLanguageRubyFiles(t *testing.T) {
+	assert.Equal(t, Ruby, GetLanguage("app.rb"))
+	assert.Equal(t, Ruby, GetLanguage("app/models/user.rb"))
+	assert.Equal(t, Ruby, GetLanguage("app.RB"))
+	assert.Equal(t, Ruby, GetLanguage("Rakefile.rake"))
+	assert.Equal(t, Ruby, GetLanguage("foo.gemspec"))
+	assert.Equal(t, Ruby, GetLanguage("config.ru"))
+	assert.Equal(t, Ruby, GetLanguage("Foo.podspec"))
+	assert.Equal(t, Ruby, GetLanguage("tasks.thor"))
+}
+
+func TestLanguageStringRuby(t *testing.T) {
+	assert.Equal(t, "Ruby", Ruby.String())
+}
+
+func TestGetAllLanguagesIncludesRuby(t *testing.T) {
+	langs := GetAllLanguages()
+	found := false
+	for _, l := range langs {
+		if l == Ruby {
+			found = true
+		}
+	}
+	assert.True(t, found, "GetAllLanguages should include Ruby")
+}

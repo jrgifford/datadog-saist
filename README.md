@@ -14,7 +14,7 @@ This project is under development and is in preview stage.
 ## Features
 
 - **AI-Powered Analysis**: Uses advanced AI models to detect security vulnerabilities
-- **Multiple Language Support**: Analyzes code in various programming languages. Java, Python and Go are currently supported. C# support coming soon.
+- **Multiple Language Support**: Analyzes code in various programming languages. Java, Python, Go, and Ruby are currently supported. C# support is in progress.
 - **SARIF Output**: Generates industry-standard SARIF reports
 - **Context-Aware**: Builds project context for more accurate analysis
 

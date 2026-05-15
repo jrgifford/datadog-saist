@@ -25,6 +25,13 @@ func InferLanguagesFromGlobs(globs []string) []model.Language {
 			add(model.Java)
 		case strings.Contains(s, ".py"):
 			add(model.Python)
+		case strings.Contains(s, ".rb"),
+			strings.Contains(s, ".rake"),
+			strings.Contains(s, ".gemspec"),
+			strings.Contains(s, ".ru"),
+			strings.Contains(s, ".podspec"),
+			strings.Contains(s, ".thor"):
+			add(model.Ruby)
 			// add more as needed
 		}
 	}
